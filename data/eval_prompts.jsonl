@@ -1,0 +1,6 @@
+{"id":"health_tips","prompt":"Give three practical tips for staying healthy while working at a desk all day."}
+{"id":"classification","prompt":"Which is a programming language: Python or Cobra? Answer briefly."}
+{"id":"explain_atom","prompt":"Explain the structure of an atom in simple terms."}
+{"id":"summarize","prompt":"Summarize this in one sentence: Cloud training lets you run machine learning jobs on remote GPUs without managing your own hardware."}
+{"id":"brainstorm","prompt":"Give five project ideas for someone learning applied machine learning."}
+

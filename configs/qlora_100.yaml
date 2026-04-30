@@ -1,0 +1,36 @@
+run_name: qwen2.5-0.5b-qlora-100
+project: small-llm-finetuning-lab
+trackio_space_id: rafagildin/trackio
+
+model_name: Qwen/Qwen2.5-0.5B-Instruct
+dataset_name: yahma/alpaca-cleaned
+dataset_split: train
+max_examples: 100
+seed: 42
+
+output_dir: outputs/qlora_100
+hub_model_id: rafagildin/small-llm-finetuning-lab-qlora-100
+push_to_hub: true
+
+load_in_4bit: true
+max_length: 512
+num_train_epochs: 1
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 8
+learning_rate: 0.0002
+logging_steps: 5
+save_steps: 25
+
+lora:
+  r: 16
+  lora_alpha: 32
+  lora_dropout: 0.05
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+
