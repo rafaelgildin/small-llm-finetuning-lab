@@ -9,10 +9,10 @@ outputs/
 checkpoints/
 wandb/
 trackio/
+ignore/
 
 # Model artifacts
 *.safetensors
 *.bin
 *.pt
 *.gguf
-
