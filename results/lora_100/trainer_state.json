@@ -1,0 +1,46 @@
+{
+  "global_step": 13,
+  "max_steps": 13,
+  "num_train_epochs": 1,
+  "source": {
+    "type": "recovered_from_hf_job_logs",
+    "hf_job_id": "69f4ef5c98a8d679adfb8438",
+    "hf_job_url": "https://huggingface.co/jobs/rafagildin/69f4ef5c98a8d679adfb8438",
+    "adapter_repo": "rafagildin/small-llm-finetuning-lab-lora-100",
+    "trackio_space": "https://huggingface.co/spaces/rafagildin/trackio",
+    "trackio_static_space": "https://huggingface.co/spaces/rafagildin/small-llm-finetuning-lab-static-97567c"
+  },
+  "log_history": [
+    {
+      "loss": 1.932,
+      "grad_norm": 2.624,
+      "learning_rate": 0.0001385,
+      "entropy": 1.806,
+      "num_tokens": 6475,
+      "mean_token_accuracy": 0.5516,
+      "epoch": 0.4,
+      "step": 5
+    },
+    {
+      "loss": 1.57,
+      "grad_norm": 1.582,
+      "learning_rate": 0.00006154,
+      "entropy": 1.678,
+      "num_tokens": 13120,
+      "mean_token_accuracy": 0.6032,
+      "epoch": 0.8,
+      "step": 10
+    },
+    {
+      "train_runtime": 41.01,
+      "train_samples_per_second": 2.438,
+      "train_steps_per_second": 0.317,
+      "train_loss": 1.714,
+      "entropy": 1.733,
+      "num_tokens": 16180,
+      "mean_token_accuracy": 0.6205,
+      "epoch": 1.0,
+      "step": 13
+    }
+  ]
+}

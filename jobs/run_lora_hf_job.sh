@@ -6,10 +6,11 @@ if [[ -z "${HF_TOKEN:-}" ]]; then
   exit 1
 fi
 
-hf jobs uv run src/train.py \
+hf jobs uv run \
   --flavor t4-small \
   --timeout 2h \
   --secrets HF_TOKEN \
   --env TRACKIO_SPACE_ID=rafagildin/trackio \
-  --detach
-
+  --detach \
+  src/train.py \
+  --config configs/lora_100.yaml

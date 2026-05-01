@@ -1,0 +1,4 @@
+loss,grad_norm,learning_rate,entropy,num_tokens,mean_token_accuracy,epoch,step,train_runtime,train_samples_per_second,train_steps_per_second,train_loss
+1.932,2.624,0.0001385,1.806,6475,0.5516,0.4,5,,,,
+1.57,1.582,6.154e-05,1.678,13120,0.6032,0.8,10,,,,
+,,,1.733,16180,0.6205,1.0,13,41.01,2.438,0.317,1.714

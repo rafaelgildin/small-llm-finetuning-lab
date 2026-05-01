@@ -3,13 +3,19 @@
 .venv/
 __pycache__/
 *.pyc
+*.egg-info/
 
 # Local training output can be large. Keep curated artifacts in results/.
+results/**/*.safetensors
+results/**/*.bin
+results/**/*.pt
+results/**/*.gguf
 outputs/
 checkpoints/
 wandb/
 trackio/
 ignore/
+.vscode/
 
 # Model artifacts
 *.safetensors

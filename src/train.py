@@ -21,7 +21,7 @@ import torch
 import yaml
 from datasets import load_dataset
 from peft import LoraConfig
-from transformers import BitsAndBytesConfig
+from transformers import AutoModelForCausalLM, BitsAndBytesConfig
 from trl import SFTConfig, SFTTrainer
 
 
@@ -114,6 +114,16 @@ def main() -> None:
         )
 
     dataset = build_dataset(cfg)
+    model_kwargs = {}
+    if torch.cuda.is_available():
+        model_kwargs["torch_dtype"] = torch.float16
+
+    if quantization_config is not None:
+        model_kwargs["quantization_config"] = quantization_config
+        model_kwargs["device_map"] = "auto"
+
+    model = AutoModelForCausalLM.from_pretrained(cfg["model_name"], **model_kwargs)
+
     lora_cfg = cfg["lora"]
     peft_config = LoraConfig(
         r=lora_cfg["r"],
@@ -124,7 +134,7 @@ def main() -> None:
     )
 
     trainer = SFTTrainer(
-        model=cfg["model_name"],
+        model=model,
         train_dataset=dataset,
         peft_config=peft_config,
         args=SFTConfig(
@@ -137,7 +147,7 @@ def main() -> None:
             logging_steps=cfg["logging_steps"],
             save_steps=cfg["save_steps"],
             save_strategy="steps",
-            report_to="trackio",
+            report_to="trackio" if cfg.get("trackio_space_id") else "none",
             project=cfg["project"],
             run_name=cfg["run_name"],
             push_to_hub=cfg["push_to_hub"],
@@ -146,9 +156,6 @@ def main() -> None:
             fp16=torch.cuda.is_available(),
             dataset_text_field="text",
         ),
-        model_init_kwargs={"quantization_config": quantization_config}
-        if quantization_config is not None
-        else None,
     )
 
     trainer.train()
