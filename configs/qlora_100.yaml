@@ -13,11 +13,13 @@ hub_model_id: rafagildin/small-llm-finetuning-lab-qlora-100
 push_to_hub: true
 
 load_in_4bit: true
+fp16: false
 max_length: 512
 num_train_epochs: 1
 per_device_train_batch_size: 1
 gradient_accumulation_steps: 8
 learning_rate: 0.0002
+max_grad_norm: 0.0
 logging_steps: 5
 save_steps: 25
 
@@ -33,4 +35,3 @@ lora:
     - gate_proj
     - up_proj
     - down_proj
-

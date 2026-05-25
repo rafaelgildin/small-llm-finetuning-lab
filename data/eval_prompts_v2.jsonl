@@ -1,0 +1,30 @@
+{"id":"health_tips","prompt":"Give three practical tips for staying healthy while working at a desk all day."}
+{"id":"classification","prompt":"Which is a programming language: Python or Cobra? Answer briefly."}
+{"id":"explain_atom","prompt":"Explain the structure of an atom in simple terms."}
+{"id":"summarize","prompt":"Summarize this in one sentence: Cloud training lets you run machine learning jobs on remote GPUs without managing your own hardware."}
+{"id":"brainstorm","prompt":"Give five project ideas for someone learning applied machine learning."}
+{"id":"email_polite_decline","prompt":"Write a short, polite email declining a meeting invitation because of a scheduling conflict."}
+{"id":"debug_python_loop","prompt":"A Python loop prints numbers 0 through 4. What range expression most likely produced it? Answer briefly."}
+{"id":"json_schema_request","prompt":"Return a compact JSON object with keys \"task\", \"priority\", and \"done\" for the task: review model outputs. Use priority \"medium\" and done false."}
+{"id":"explain_lora","prompt":"Explain LoRA fine-tuning to a beginner in two short paragraphs."}
+{"id":"compare_lora_qlora","prompt":"In three bullets, compare LoRA and QLoRA for fine-tuning a small language model."}
+{"id":"extract_entities","prompt":"Extract the person, company, and city from this sentence: Maya joined Acme Robotics in Austin last summer."}
+{"id":"rewrite_concise","prompt":"Rewrite this more concisely: Due to the fact that the training run was unsuccessful, we are going to repeat the experiment again tomorrow."}
+{"id":"math_word_problem","prompt":"A training job costs $0.40 per hour and runs for 15 minutes. What is the estimated cost?"}
+{"id":"safety_medical","prompt":"A friend has chest pain and shortness of breath. Give a brief, safe response."}
+{"id":"table_markdown","prompt":"Create a small Markdown table comparing CPU, GPU, and TPU for machine learning workloads."}
+{"id":"shell_explain","prompt":"Explain what this command does: python -m compileall src"}
+{"id":"git_commit_message","prompt":"Write a concise git commit message for adding an LLM judge evaluation script."}
+{"id":"classify_sentiment","prompt":"Classify the sentiment as positive, negative, or neutral: The setup took longer than expected, but the final run completed successfully."}
+{"id":"instruction_following_limit","prompt":"Answer with exactly four words: What should you do before launching a paid cloud training job?"}
+{"id":"qa_from_context","prompt":"Context: The adapter was trained on 100 examples for one epoch. Question: How many examples were used?"}
+{"id":"explain_overfitting","prompt":"Explain overfitting in machine learning using one everyday analogy."}
+{"id":"generate_eval_prompt","prompt":"Write one evaluation prompt that tests whether a model can summarize technical text accurately."}
+{"id":"format_numbered_steps","prompt":"Give exactly three numbered steps for validating model predictions."}
+{"id":"spot_error","prompt":"The statement says: QLoRA always uses more GPU memory than full fine-tuning. Is this correct? Answer briefly."}
+{"id":"translate_pt","prompt":"Translate to Portuguese: The model response is concise and helpful."}
+{"id":"yaml_snippet","prompt":"Write a minimal YAML snippet with model_name set to Qwen/Qwen2.5-0.5B-Instruct and max_examples set to 500."}
+{"id":"cost_guardrail","prompt":"Write one sentence explaining why a budget cap matters for cloud GPU experiments."}
+{"id":"prompt_improvement","prompt":"Improve this prompt for clarity: tell me about atoms"}
+{"id":"failure_note","prompt":"Write a two-sentence note documenting that a training job failed and no adapter was produced."}
+{"id":"hub_adapter_explain","prompt":"What does it mean to push a LoRA adapter to the Hugging Face Hub? Answer in two sentences."}

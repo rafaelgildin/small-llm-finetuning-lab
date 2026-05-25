@@ -144,6 +144,7 @@ def main() -> None:
             per_device_train_batch_size=cfg["per_device_train_batch_size"],
             gradient_accumulation_steps=cfg["gradient_accumulation_steps"],
             learning_rate=cfg["learning_rate"],
+            max_grad_norm=cfg.get("max_grad_norm", 1.0),
             logging_steps=cfg["logging_steps"],
             save_steps=cfg["save_steps"],
             save_strategy="steps",
@@ -153,7 +154,7 @@ def main() -> None:
             push_to_hub=cfg["push_to_hub"],
             hub_model_id=cfg["hub_model_id"],
             seed=cfg.get("seed", 42),
-            fp16=torch.cuda.is_available(),
+            fp16=cfg.get("fp16", torch.cuda.is_available()),
             dataset_text_field="text",
         ),
     )

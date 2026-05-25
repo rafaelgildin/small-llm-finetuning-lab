@@ -1,5 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-echo "QLoRA is planned for milestone 2. Use configs/qlora_100.yaml after the LoRA run is validated."
+if [[ -z "${HF_TOKEN:-}" ]]; then
+  echo "HF_TOKEN is required so the adapter can be pushed to the Hub." >&2
+  exit 1
+fi
 
+hf jobs uv run \
+  --flavor t4-small \
+  --timeout 2h \
+  --secrets HF_TOKEN \
+  --env TRACKIO_SPACE_ID=rafagildin/trackio \
+  --detach \
+  src/train.py \
+  --config configs/qlora_100.yaml

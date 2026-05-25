@@ -22,3 +22,5 @@ ignore/
 *.bin
 *.pt
 *.gguf
+
+ignore*
