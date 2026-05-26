@@ -52,6 +52,10 @@ Lightweight judge artifacts:
 - `results/v2/judge_lora_100.jsonl`
 - `results/v2/judge_lora_100.csv`
 - `results/v2/judge_lora_100.md`
+- `results/v2/qlora_100_predictions.jsonl`
+- `results/v2/judge_qlora_100.jsonl`
+- `results/v2/judge_qlora_100.csv`
+- `results/v2/judge_qlora_100.md`
 
 Completed LoRA 100 judge outputs:
 
@@ -62,6 +66,12 @@ Completed LoRA 100 judge outputs:
 
 The expanded judge result is weak for LoRA 100, so the optional larger LoRA 500
 paid job should be skipped unless there is a new reason to test it.
+
+Completed QLoRA 100 judge output:
+
+| Prompt set | Base total | QLoRA 100 total | Delta | Base wins | QLoRA wins | Ties |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Expanded v2, 30 prompts | 97 | 93 | -4 | 13 | 14 | 3 |
 
 ## 2026-05-05: QLoRA 100 Failed
 
@@ -106,6 +116,25 @@ Use `t4-small` and keep total spend for this phase under `$1`.
 
 Skip the LoRA 500 run if the expanded LoRA 100 judge result is weak or negative
 and there is no clear reason to spend the retry budget.
+
+## 2026-05-25: V1 Conclusion
+
+V1 is complete. The project validated the full low-cost workflow: Hugging Face
+Jobs training, LoRA and QLoRA adapters, Hub publishing, deterministic inference,
+and LLM judge evaluation.
+
+The model-quality result is mixed:
+
+- LoRA 100 underperformed the base model on the expanded judge eval: base `101`
+  vs. LoRA 100 `85`.
+- QLoRA 100 was closer, but still did not clearly beat base: base `97` vs.
+  QLoRA 100 `93`.
+- QLoRA won slightly more prompts than base, `14` vs. `13`, but base had the
+  higher total score because QLoRA had larger losses on some prompts.
+
+The next recommended milestone is not another larger adapter run. V2 should
+start with a curated 200-500 example dataset focused on the v2 failure cases,
+then rerun the same base, LoRA, and QLoRA comparison.
 
 ## Result Checklist
 

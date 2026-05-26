@@ -206,6 +206,22 @@ The OpenAI judge was stricter than the heuristic evaluator. On the expanded 30
 prompt set, base scored 101 vs. LoRA 100 at 85, with 16 base wins, 10 LoRA wins,
 and 4 ties. See `results/v2/judge_lora_100.md`.
 
+The QLoRA 100 adapter was closer to the base model but still did not clearly
+beat it. On the same expanded 30 prompt set, base scored 97 vs. QLoRA 100 at 93.
+QLoRA won 14 prompts vs. 13 base wins, with 3 ties, but base kept a higher total
+score because QLoRA had larger losses on some prompts. See
+`results/v2/judge_qlora_100.md`.
+
+## Final V1 Conclusion
+
+V1 validates the full low-cost fine-tuning workflow: Hugging Face Jobs training,
+LoRA and QLoRA adapters, Hub publishing, deterministic inference, and LLM judge
+evaluation. The training pipeline worked, but 100 generic Alpaca examples were
+not enough to reliably improve `Qwen/Qwen2.5-0.5B-Instruct`.
+
+The practical conclusion is that the next improvement should be better curated
+training data and targeted eval coverage, not simply another larger LoRA run.
+
 ## Progress Timeline
 
 Use `results/progress.md` as the single timeline for completed results, planned
@@ -230,6 +246,6 @@ and any retry buffer.
 
 ## Next Milestone
 
-QLoRA 100 training is complete. The next milestone is to run v2 inference for
-the QLoRA adapter, compare it against base and LoRA 100 with the LLM judge, and
-document the result artifacts.
+V1 is complete. A future V2 should start with a curated 200-500 example dataset
+focused on the failure cases from the v2 judge results, then rerun the same
+base, LoRA, and QLoRA comparison.
