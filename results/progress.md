@@ -1,7 +1,7 @@
 # Progress
 
-This is the single timeline for the small LLM fine-tuning lab. It keeps completed
-results separate from planned runs.
+This is the detailed timeline for the small LLM fine-tuning lab. For the short
+portfolio result, see `results/summary.md`.
 
 ## 2026-05-01: LoRA 100 Completed
 
@@ -16,23 +16,29 @@ results separate from planned runs.
 - Estimated cost: ~$0.03 at $0.40/hour
 - Final train loss: `1.714`
 
-## Base And LoRA 100 Predictions
+## Result Artifacts
 
-- Original five-prompt base predictions: `results/base_predictions.jsonl`
-- Original five-prompt LoRA 100 predictions: `results/lora_100/predictions.jsonl`
-- Before/after notes: `results/before_after.md`
+Original five-prompt eval:
 
-The original five-prompt milestone is preserved. The expanded v2 prompt set is
-`data/eval_prompts_v2.jsonl` and should be used for broader comparisons.
+- Base predictions: `results/evals/original_5_prompt/base_predictions.jsonl`
+- LoRA 100 predictions: `results/evals/original_5_prompt/lora_100_predictions.jsonl`
+- Before/after notes: `results/evals/original_5_prompt/before_after.md`
+- Heuristic scores: `results/evals/original_5_prompt/heuristic_scores.csv`
+- Heuristic summary: `results/evals/original_5_prompt/heuristic_summary.md`
+- Judge summary: `results/evals/original_5_prompt/judge_lora_100.md`
 
-## Heuristic Evaluation
+Expanded 30-prompt eval:
 
-- Script: `src/evaluate_predictions.py`
-- Scores: `results/evaluation_scores.csv`
-- Summary: `results/evaluation_summary.md`
+- Base predictions: `results/evals/expanded_30_prompt/base_predictions.jsonl`
+- LoRA 100 predictions: `results/evals/expanded_30_prompt/lora_100_predictions.jsonl`
+- QLoRA 100 predictions: `results/evals/expanded_30_prompt/qlora_100_predictions.jsonl`
+- LoRA judge summary: `results/evals/expanded_30_prompt/judge_lora_100.md`
+- QLoRA judge summary: `results/evals/expanded_30_prompt/judge_qlora_100.md`
 
-This is a deterministic smoke-test signal over the original five prompts. It is
-not a broad benchmark.
+Training artifacts:
+
+- LoRA 100: `results/training/lora_100/`
+- QLoRA 100: `results/training/qlora_100/`
 
 ## LLM Judge Evaluation
 
@@ -42,21 +48,6 @@ not a broad benchmark.
 - Output schema: winner (`base`, `candidate`, `tie`), base score `1-5`,
   candidate score `1-5`, and a short reason
 
-Lightweight judge artifacts:
-
-- `results/judge_lora_100.jsonl`
-- `results/judge_lora_100.csv`
-- `results/judge_lora_100.md`
-- `results/v2/base_predictions.jsonl`
-- `results/v2/lora_100_predictions.jsonl`
-- `results/v2/judge_lora_100.jsonl`
-- `results/v2/judge_lora_100.csv`
-- `results/v2/judge_lora_100.md`
-- `results/v2/qlora_100_predictions.jsonl`
-- `results/v2/judge_qlora_100.jsonl`
-- `results/v2/judge_qlora_100.csv`
-- `results/v2/judge_qlora_100.md`
-
 Completed LoRA 100 judge outputs:
 
 | Prompt set | Base total | LoRA 100 total | Delta | Base wins | LoRA wins | Ties |
@@ -64,8 +55,8 @@ Completed LoRA 100 judge outputs:
 | Original 5 prompts | 19 | 13 | -6 | 4 | 1 | 0 |
 | Expanded v2, 30 prompts | 101 | 85 | -16 | 16 | 10 | 4 |
 
-The expanded judge result is weak for LoRA 100, so the optional larger LoRA 500
-paid job should be skipped unless there is a new reason to test it.
+The expanded judge result was weak for LoRA 100, so no larger LoRA run was
+launched.
 
 Completed QLoRA 100 judge output:
 
@@ -78,8 +69,8 @@ Completed QLoRA 100 judge output:
 - HF Job: [`69f935e098a8d679adfb933c`](https://huggingface.co/jobs/rafagildin/69f935e098a8d679adfb933c)
 - Hardware: Hugging Face Jobs `t4-small`
 - Status: failed before completing the first optimizer step
-- Failure note: `results/qlora_100/failure.md`
-- Adapter status: no usable adapter produced; Hub repo contains no adapter weights
+- Failure note: `results/training/qlora_100/failure.md`
+- Adapter status: no usable adapter produced; Hub repo contained no adapter weights
 
 The job failed with a mixed precision gradient-scaling error:
 
@@ -105,40 +96,29 @@ Trackio initialized and uploaded local logs, but the job emitted a Trackio Space
 client warning and a final Parquet warning while freezing the Space. Treat the
 Hub adapter and HF Job logs as the source of truth for this run.
 
-## Planned Paid Jobs
-
-Use `t4-small` and keep total spend for this phase under `$1`.
-
-| Run | Config | Launcher | Status | Budget note |
-| --- | --- | --- | --- | --- |
-| QLoRA 100 | `configs/qlora_100.yaml` | `jobs/run_qlora_hf_job.sh` | Completed on retry | Training loop 54.89s; total job cost still well under `$1` phase cap |
-| LoRA 500 | `configs/lora_500.yaml` | `jobs/run_lora_500_hf_job.sh` | Skipped | Skip because LoRA 100 v2 judge was negative |
-
-Skip the LoRA 500 run if the expanded LoRA 100 judge result is weak or negative
-and there is no clear reason to spend the retry budget.
-
 ## 2026-05-25: V1 Conclusion
 
 V1 is complete. The project validated the full low-cost workflow: Hugging Face
 Jobs training, LoRA and QLoRA adapters, Hub publishing, deterministic inference,
 and LLM judge evaluation.
 
-The model-quality result is mixed:
+The model-quality result is mixed but directionally positive for QLoRA by
+win-count:
 
-- LoRA 100 underperformed the base model on the expanded judge eval: base `101`
-  vs. LoRA 100 `85`.
-- QLoRA 100 was closer, but still did not clearly beat base: base `97` vs.
-  QLoRA 100 `93`.
-- QLoRA won slightly more prompts than base, `14` vs. `13`, but base had the
-  higher total score because QLoRA had larger losses on some prompts.
+- LoRA 100 underperformed base by win-count: LoRA won `10` prompts, base won
+  `16`, and `4` were ties.
+- QLoRA 100 slightly outperformed base by win-count: QLoRA won `14` prompts,
+  base won `13`, and `3` were ties.
+- Base still had the higher total 1-5 judge score in the QLoRA comparison,
+  `97` vs. QLoRA 100 `93`.
 
-The next recommended milestone is not another larger adapter run. V2 should
-start with a curated 200-500 example dataset focused on the v2 failure cases,
-then rerun the same base, LoRA, and QLoRA comparison.
+The next recommended milestone is not another larger generic adapter run. V2
+should start with a curated 200-500 example dataset focused on the v2 failure
+cases, then rerun the same base, LoRA, and QLoRA comparison.
 
 ## Result Checklist
 
-- Base, LoRA 100, and QLoRA 100 prediction files should have matching
-  prompt counts before comparison.
+- Base, LoRA 100, and QLoRA 100 prediction files should have matching prompt
+  counts before comparison.
 - Result docs should include concrete costs, runtimes, links, and limitations.
 - Generated model weights, adapters, caches, and `outputs/` should stay out of git.
