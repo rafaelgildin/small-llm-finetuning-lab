@@ -10,7 +10,8 @@ results/**/*.safetensors
 results/**/*.bin
 results/**/*.pt
 results/**/*.gguf
-outputs/
+outputs/*
+!outputs/.gitkeep
 checkpoints/
 wandb/
 trackio/

@@ -1,63 +1,114 @@
 # small-llm-finetuning-lab
 
-Portfolio project for comparing low-cost fine-tuning approaches on a small
-open-source LLM using Hugging Face Jobs.
+A portfolio experiment about one practical question:
 
-## Goal
+> Can a cheap LoRA or QLoRA fine-tune make a small instruction-tuned model better
+> than the base model?
 
-Fine-tune `Qwen/Qwen2.5-0.5B-Instruct` on a small instruction-following dataset
-and compare:
+The project uses `Qwen/Qwen2.5-0.5B-Instruct`, Hugging Face Jobs, Trackio,
+LoRA/QLoRA adapters, deterministic inference, and an LLM-as-judge evaluation.
 
-- baseline prompting with the base model
-- LoRA fine-tuning
-- QLoRA fine-tuning
+## What This Project Is About
 
-V1 is complete. It validates the full workflow: cloud training, adapter
-publishing, deterministic inference, and LLM-as-judge evaluation.
+This is not a benchmark-scale training project. It is a small, reproducible lab
+for testing the full fine-tuning workflow end to end:
 
-## V1 Stack
+- choose a small open-source instruct model
+- train low-cost LoRA and QLoRA adapters
+- publish adapters to the Hugging Face Hub
+- run the same evaluation prompts against base and fine-tuned models
+- compare whether fine-tuning actually improves the model
 
-| Area | Choice |
+The goal was to validate the process and learn what kind of signal a very small
+fine-tuning run can produce.
+
+## Dataset
+
+The training dataset is `yahma/alpaca-cleaned`, a cleaned general
+instruction-following dataset. It contains examples for tasks like answering
+questions, explaining concepts, summarizing, rewriting, classifying, and
+brainstorming.
+
+V1 intentionally used only 100 shuffled rows. That makes it a cheap smoke
+experiment, not a claim that 100 generic Alpaca rows are enough to reliably
+improve an already instruction-tuned model.
+
+This distinction matters: the base model is already `Qwen2.5-0.5B-Instruct`.
+Fine-tuning generic instruction data on top of an already instruction-tuned
+model is harder to justify than fine-tuning on a focused task, format, tone, or
+domain-specific behavior.
+
+## Experiment Design
+
+The comparison was:
+
+| Variant | Description |
 | --- | --- |
-| Base model | `Qwen/Qwen2.5-0.5B-Instruct` |
-| Training dataset | `yahma/alpaca-cleaned` |
-| Training sample | 100 shuffled examples |
-| Training | TRL `SFTTrainer` + PEFT LoRA / QLoRA |
-| Compute | Hugging Face Jobs, `t4-small` |
-| Tracking | Trackio Space: `rafagildin/trackio` |
-| Judge | `gpt-4.1-nano-2025-04-14` with structured JSON output |
+| Base | `Qwen/Qwen2.5-0.5B-Instruct` without an adapter |
+| LoRA 100 | LoRA adapter trained on 100 Alpaca-cleaned examples |
+| QLoRA 100 | 4-bit QLoRA adapter trained on the same 100-example setup |
+
+Evaluation used an expanded 30-prompt set covering general instruction-following
+tasks: concise rewriting, classification, simple explanations, JSON/YAML
+formatting, safety response, summarization, translation, and lightweight ML
+questions.
 
 ## Final Result
 
-On the expanded 30-prompt evaluation, LoRA 100 underperformed the base model.
-QLoRA 100 was the strongest adapter result by win-count: QLoRA won 14 prompts,
-base won 13, and 3 were ties.
+LoRA 100 underperformed the base model. QLoRA 100 was the strongest adapter
+result by win-count:
 
 | Model | Training rows | Wins vs. base | Ties | Result |
 | --- | ---: | ---: | ---: | --- |
 | LoRA 100 | 100 | 10 vs. 16 base | 4 | Worse than base |
 | QLoRA 100 | 100 | 14 vs. 13 base | 3 | Slight win-count improvement |
 
-This is a small directional win, not a broad claim that the fine-tuned model is
-always better. The total 1-5 judge score still favored base in the QLoRA
-comparison, 97 vs. 93, because QLoRA had larger losses on some prompts.
+The QLoRA result is a small directional win, not a broad claim that the
+fine-tuned model is always better. The total 1-5 judge score still favored the
+base model in the QLoRA comparison, 97 vs. 93, because QLoRA had larger losses
+on some prompts.
 
-See `results/summary.md` for the concise final result and `results/progress.md`
-for the full timeline.
+## What Happened
 
-## Completed Runs
+LoRA completed successfully on Hugging Face Jobs and pushed an adapter to the
+Hub. QLoRA initially failed with a BF16/fp16 gradient-scaling issue, then
+completed after disabling Trainer-level `fp16` while keeping 4-bit bitsandbytes
+loading.
 
-| Run | Method | Dataset | Examples | Hardware | Runtime | Cost / budget |
-| --- | --- | --- | ---: | --- | --- | --- |
-| `qwen2.5-0.5b-lora-100` | LoRA | `yahma/alpaca-cleaned` | 100 | `t4-small` | 4m 03s wall-clock; 41.01s train loop | ~$0.03 |
-| `qwen2.5-0.5b-qlora-100` | QLoRA | `yahma/alpaca-cleaned` | 100 | `t4-small` | 54.89s train loop | well under the $1 phase budget |
+Both adapters were evaluated against the same base model outputs. The final
+result showed that the pipeline works, but generic 100-row fine-tuning is not
+enough to claim a strong model-quality improvement.
 
-Adapters:
+## What I Learned
 
-- LoRA 100: https://huggingface.co/rafagildin/small-llm-finetuning-lab-lora-100
-- QLoRA 100: https://huggingface.co/rafagildin/small-llm-finetuning-lab-qlora-100
+Fine-tuning is easier to justify when the target is behavior, format, tone, or a
+repeated workflow. It is weaker as a way to teach general facts or broad
+knowledge, especially when the base model is already instruction-tuned.
 
-## Local Setup
+For a stronger V2, the next step is not simply “more Alpaca rows.” It should be
+a curated 200-500 example dataset focused on the observed failure cases, plus a
+cleaner absolute/rubric-based evaluator.
+
+## Evidence
+
+- Full experiment report and command history: `results/experiment-report.md`
+- LoRA 100 adapter: https://huggingface.co/rafagildin/small-llm-finetuning-lab-lora-100
+- QLoRA 100 adapter: https://huggingface.co/rafagildin/small-llm-finetuning-lab-qlora-100
+- Trackio dashboard: https://huggingface.co/spaces/rafagildin/trackio
+
+## Repository Map
+
+```text
+configs/      Training configs for LoRA, QLoRA, and local smoke runs
+data/         Evaluation prompts
+jobs/         Hugging Face Jobs launchers
+src/          Training, inference, evaluation, validation, and plotting scripts
+results/      Final report, raw eval outputs, and training artifacts
+```
+
+## Commands
+
+Local setup:
 
 ```bash
 uv venv
@@ -65,9 +116,21 @@ source .venv/bin/activate
 uv pip install -e .
 ```
 
-## Run Inference
+Local smoke training:
 
-Base model on the expanded prompt set:
+```bash
+uv run python src/train.py --config configs/lora_smoke_local.yaml
+```
+
+HF Jobs training:
+
+```bash
+export HF_TOKEN=...
+bash jobs/run_lora_hf_job.sh
+bash jobs/run_qlora_hf_job.sh
+```
+
+Base inference on the expanded prompt set:
 
 ```bash
 uv run python src/inference.py \
@@ -76,7 +139,7 @@ uv run python src/inference.py \
   --output results/evals/expanded_30_prompt/base_predictions.jsonl
 ```
 
-LoRA adapter:
+LoRA inference:
 
 ```bash
 uv run python src/inference.py \
@@ -86,7 +149,7 @@ uv run python src/inference.py \
   --output results/evals/expanded_30_prompt/lora_100_predictions.jsonl
 ```
 
-QLoRA adapter:
+QLoRA inference:
 
 ```bash
 uv run python src/inference.py \
@@ -96,10 +159,7 @@ uv run python src/inference.py \
   --output results/evals/expanded_30_prompt/qlora_100_predictions.jsonl
 ```
 
-## Run Evaluation
-
-Set `OPENAI_API_KEY` in `.env` or export it in the shell. The judge writes JSONL,
-CSV, and Markdown summaries.
+Validate matching prediction IDs:
 
 ```bash
 uv run python src/validate_results.py \
@@ -107,6 +167,8 @@ uv run python src/validate_results.py \
   results/evals/expanded_30_prompt/lora_100_predictions.jsonl \
   results/evals/expanded_30_prompt/qlora_100_predictions.jsonl
 ```
+
+Judge LoRA vs. base:
 
 ```bash
 uv run python src/judge_predictions.py \
@@ -118,6 +180,8 @@ uv run python src/judge_predictions.py \
   --output-md results/evals/expanded_30_prompt/judge_lora_100.md
 ```
 
+Judge QLoRA vs. base:
+
 ```bash
 uv run python src/judge_predictions.py \
   --base results/evals/expanded_30_prompt/base_predictions.jsonl \
@@ -127,43 +191,3 @@ uv run python src/judge_predictions.py \
   --output-csv results/evals/expanded_30_prompt/judge_qlora_100.csv \
   --output-md results/evals/expanded_30_prompt/judge_qlora_100.md
 ```
-
-## Run Training
-
-Local smoke run:
-
-```bash
-uv run python src/train.py --config configs/lora_smoke_local.yaml
-```
-
-HF Jobs launchers require `HF_TOKEN`:
-
-```bash
-export HF_TOKEN=...
-bash jobs/run_lora_hf_job.sh
-bash jobs/run_qlora_hf_job.sh
-```
-
-Both launchers use `t4-small`, track metrics in `rafagildin/trackio`, and push
-adapters to the Hugging Face Hub.
-
-## Results Layout
-
-```text
-results/
-  summary.md
-  progress.md
-  runs.md
-  evals/
-    original_5_prompt/
-    expanded_30_prompt/
-  training/
-    lora_100/
-    qlora_100/
-```
-
-## Next Milestone
-
-V2 should start with a curated 200-500 example dataset focused on the v2 failure
-cases, then rerun the same base, LoRA, and QLoRA comparison with a cleaner
-absolute/rubric-based evaluator.
