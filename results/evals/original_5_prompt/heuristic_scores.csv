@@ -1,0 +1,6 @@
+id,base_score,lora_score,delta,result,base_notes,lora_notes
+health_tips,2,4,2,improved,mentions breaks or movement; mentions hydration or nutrition,has at least three numbered tips; mentions breaks or movement; mentions posture or ergonomics; mentions hydration or nutrition
+classification,1,1,0,same,"mentions Python and programming language, but answer is unclear or contradicted","mentions Python and programming language, but answer is unclear or contradicted"
+explain_atom,4,5,1,improved,mentions protons; mentions neutrons; mentions electrons; mentions nucleus,mentions protons; mentions neutrons; mentions electrons; mentions nucleus; avoids distracting mass/unit details
+summarize,3,3,0,same,one sentence; keeps cloud/remote GPU meaning; keeps no hardware-management meaning,one sentence; keeps cloud/remote GPU meaning; keeps no hardware-management meaning
+brainstorm,3,3,0,same,has at least three numbered ideas; ideas are applied ML topics; stays reasonably concise,has five numbered ideas; ideas are applied ML topics
