@@ -151,11 +151,11 @@ def write_summary(path: Path, rows: list[dict[str, Any]], base_label: str, candi
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--base", default="results/evals/original_5_prompt/base_predictions.jsonl")
-    parser.add_argument("--candidate", default="results/evals/original_5_prompt/lora_100_predictions.jsonl")
-    parser.add_argument("--output-jsonl", default="results/evals/original_5_prompt/judge_lora_100.jsonl")
-    parser.add_argument("--output-csv", default="results/evals/original_5_prompt/judge_lora_100.csv")
-    parser.add_argument("--output-md", default="results/evals/original_5_prompt/judge_lora_100.md")
+    parser.add_argument("--base", default="results/evals/v1_pairwise_30_prompt/base_predictions.jsonl")
+    parser.add_argument("--candidate", default="results/evals/v1_pairwise_30_prompt/lora_100_predictions.jsonl")
+    parser.add_argument("--output-jsonl", default="results/evals/v1_pairwise_30_prompt/judge_lora_100.jsonl")
+    parser.add_argument("--output-csv", default=None)
+    parser.add_argument("--output-md", default=None)
     parser.add_argument("--model", default=DEFAULT_MODEL)
     parser.add_argument("--base-label", default="base")
     parser.add_argument("--candidate-label", default="candidate")
@@ -209,8 +209,10 @@ def main() -> None:
         }
         for row in rows
     ]
-    write_csv(Path(args.output_csv), csv_rows)
-    write_summary(Path(args.output_md), csv_rows, args.base_label, args.candidate_label)
+    if args.output_csv:
+        write_csv(Path(args.output_csv), csv_rows)
+    if args.output_md:
+        write_summary(Path(args.output_md), csv_rows, args.base_label, args.candidate_label)
 
 
 if __name__ == "__main__":

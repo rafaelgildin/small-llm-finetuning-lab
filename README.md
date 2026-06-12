@@ -6,41 +6,13 @@ A portfolio experiment about one practical question:
 > than the base model?
 
 The project uses `Qwen/Qwen2.5-0.5B-Instruct`, Hugging Face Jobs, Trackio,
-LoRA/QLoRA adapters, deterministic inference, and an LLM-as-judge evaluation.
+LoRA/QLoRA adapters, deterministic inference, and LLM-as-judge evaluation.
 
-## What This Project Is About
+## What Was Trained
 
-This is not a benchmark-scale training project. It is a small, reproducible lab
-for testing the full fine-tuning workflow end to end:
-
-- choose a small open-source instruct model
-- train low-cost LoRA and QLoRA adapters
-- publish adapters to the Hugging Face Hub
-- run the same evaluation prompts against base and fine-tuned models
-- compare whether fine-tuning actually improves the model
-
-The goal was to validate the process and learn what kind of signal a very small
-fine-tuning run can produce.
-
-## Dataset
-
-The training dataset is `yahma/alpaca-cleaned`, a cleaned general
-instruction-following dataset. It contains examples for tasks like answering
-questions, explaining concepts, summarizing, rewriting, classifying, and
-brainstorming.
-
-V1 intentionally used only 100 shuffled rows. That makes it a cheap smoke
-experiment, not a claim that 100 generic Alpaca rows are enough to reliably
-improve an already instruction-tuned model.
-
-This distinction matters: the base model is already `Qwen2.5-0.5B-Instruct`.
-Fine-tuning generic instruction data on top of an already instruction-tuned
-model is harder to justify than fine-tuning on a focused task, format, tone, or
-domain-specific behavior.
-
-## Experiment Design
-
-The comparison was:
+The training dataset is `yahma/alpaca-cleaned`, a general instruction-following
+dataset. Both adapters used the same deterministic shuffle seed and the first
+100 shuffled examples:
 
 | Variant | Description |
 | --- | --- |
@@ -48,50 +20,67 @@ The comparison was:
 | LoRA 100 | LoRA adapter trained on 100 Alpaca-cleaned examples |
 | QLoRA 100 | 4-bit QLoRA adapter trained on the same 100-example setup |
 
-Evaluation used an expanded 30-prompt set covering general instruction-following
-tasks: concise rewriting, classification, simple explanations, JSON/YAML
-formatting, safety response, summarization, translation, and lightweight ML
-questions.
+This is a cheap workflow validation run, not a benchmark-scale training claim.
+Generic 100-row Alpaca fine-tuning is a weak way to improve an already
+instruction-tuned model, but it is a useful lab for proving the mechanics.
 
-## Final Result
+## Evaluation Releases
 
-LoRA 100 underperformed the base model. QLoRA 100 was the strongest adapter
-result by win-count:
+| Release | Purpose | Artifacts |
+| --- | --- | --- |
+| V1 | Pairwise 30-prompt comparison of base vs. each adapter | `results/evals/v1_pairwise_30_prompt/` |
+| V2 | Held-out Alpaca reference evaluation with weighted boolean scoring | `results/evals/v2_alpaca_reference_100/` |
 
-| Model | Training rows | Wins vs. base | Ties | Result |
-| --- | ---: | ---: | ---: | --- |
-| LoRA 100 | 100 | 10 vs. 16 base | 4 | Worse than base |
-| QLoRA 100 | 100 | 14 vs. 13 base | 3 | Slight win-count improvement |
+V1 asks which answer is better for a small hand-written prompt set. V2 asks
+whether each model's answer is closer to held-out Alpaca reference answers than
+the base model. V2 uses rows 101-200 after the same seed-42 shuffle, keeping the
+100 training rows and 100 evaluation rows separated.
 
-The QLoRA result is a small directional win, not a broad claim that the
-fine-tuned model is always better. The total 1-5 judge score still favored the
-base model in the QLoRA comparison, 97 vs. 93, because QLoRA had larger losses
-on some prompts.
+## Final Results
 
-## What Happened
+V1 used a pairwise 30-prompt judge. QLoRA 100 had a small win-count edge over
+the base model, while LoRA 100 underperformed:
 
-LoRA completed successfully on Hugging Face Jobs and pushed an adapter to the
-Hub. QLoRA initially failed with a BF16/fp16 gradient-scaling issue, then
-completed after disabling Trainer-level `fp16` while keeping 4-bit bitsandbytes
-loading.
+| Model | Training rows | Wins vs. base | Ties | Total judge score | Result |
+| --- | ---: | ---: | ---: | ---: | --- |
+| LoRA 100 | 100 | 10 vs. 16 base | 4 | 85 vs. 101 base | Worse than base |
+| QLoRA 100 | 100 | 14 vs. 13 base | 3 | 93 vs. 97 base | Slight win-count improvement |
 
-Both adapters were evaluated against the same base model outputs. The final
-result showed that the pipeline works, but generic 100-row fine-tuning is not
-enough to claim a strong model-quality improvement.
+V2 used 100 held-out Alpaca examples and scored each model against the reference
+answer with a weighted boolean rubric:
 
-## What I Learned
+| Model | Avg. score | Delta vs. base | Correctness | Instruction following | Semantic similarity |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Base | 0.580 | 0.000 | 43% | 85% | 40% |
+| LoRA 100 | 0.618 | +0.038 | 47% | 89% | 45% |
+| QLoRA 100 | 0.571 | -0.009 | 43% | 81% | 43% |
 
-Fine-tuning is easier to justify when the target is behavior, format, tone, or a
-repeated workflow. It is weaker as a way to teach general facts or broad
-knowledge, especially when the base model is already instruction-tuned.
+The strongest V2 result is LoRA 100. It modestly improved held-out reference
+score, correctness rate, instruction-following rate, and semantic-similarity
+rate over the base model. QLoRA 100 did not improve the V2 average score.
 
-For a stronger V2, the next step is not simply “more Alpaca rows.” It should be
-a curated 200-500 example dataset focused on the observed failure cases, plus a
-cleaner absolute/rubric-based evaluator.
+## What This Project Proves
+
+- Hugging Face Jobs can train and publish small LoRA and QLoRA adapters cheaply.
+- Trackio can capture training metrics for the run.
+- Deterministic inference can compare base and adapter outputs on the same IDs.
+- JSONL/JSON artifacts can support repeatable pairwise and reference-based
+  evaluation.
+
+## What It Does Not Prove
+
+- It does not prove broad model-quality improvement.
+- It does not prove domain mastery.
+- It does not prove that more generic Alpaca rows are the best next step.
+
+The honest conclusion is that the project validates the fine-tuning and
+evaluation workflow. V2 gives a stronger held-out signal than the original
+pairwise prompt set and shows a modest LoRA improvement, but the dataset is
+still broad instruction-following data.
 
 ## Evidence
 
-- Full experiment report and command history: `results/experiment-report.md`
+- Full experiment report: `results/experiment-report.md`
 - LoRA 100 adapter: https://huggingface.co/rafagildin/small-llm-finetuning-lab-lora-100
 - QLoRA 100 adapter: https://huggingface.co/rafagildin/small-llm-finetuning-lab-qlora-100
 - Trackio dashboard: https://huggingface.co/spaces/rafagildin/trackio
@@ -100,7 +89,7 @@ cleaner absolute/rubric-based evaluator.
 
 ```text
 configs/      Training configs for LoRA, QLoRA, and local smoke runs
-data/         Evaluation prompts
+data/         Evaluation prompts and held-out Alpaca references
 jobs/         Hugging Face Jobs launchers
 src/          Training, inference, evaluation, validation, and plotting scripts
 results/      Final report, raw eval outputs, and training artifacts
@@ -116,12 +105,6 @@ source .venv/bin/activate
 uv pip install -e .
 ```
 
-Local smoke training:
-
-```bash
-uv run python src/train.py --config configs/lora_smoke_local.yaml
-```
-
 HF Jobs training:
 
 ```bash
@@ -130,64 +113,73 @@ bash jobs/run_lora_hf_job.sh
 bash jobs/run_qlora_hf_job.sh
 ```
 
-Base inference on the expanded prompt set:
+Generate the held-out V2 eval set:
+
+```bash
+uv run python src/create_alpaca_eval_set.py \
+  --output data/alpaca_reference_eval_100.jsonl \
+  --skip 100 \
+  --limit 100
+```
+
+Run V2 inference:
 
 ```bash
 uv run python src/inference.py \
   --model Qwen/Qwen2.5-0.5B-Instruct \
-  --prompts data/eval_prompts_v2.jsonl \
-  --output results/evals/expanded_30_prompt/base_predictions.jsonl
-```
+  --prompts data/alpaca_reference_eval_100.jsonl \
+  --output results/evals/v2_alpaca_reference_100/base_predictions.jsonl
 
-LoRA inference:
-
-```bash
 uv run python src/inference.py \
   --model Qwen/Qwen2.5-0.5B-Instruct \
   --adapter rafagildin/small-llm-finetuning-lab-lora-100 \
-  --prompts data/eval_prompts_v2.jsonl \
-  --output results/evals/expanded_30_prompt/lora_100_predictions.jsonl
-```
+  --prompts data/alpaca_reference_eval_100.jsonl \
+  --output results/evals/v2_alpaca_reference_100/lora_100_predictions.jsonl
 
-QLoRA inference:
-
-```bash
 uv run python src/inference.py \
   --model Qwen/Qwen2.5-0.5B-Instruct \
   --adapter rafagildin/small-llm-finetuning-lab-qlora-100 \
-  --prompts data/eval_prompts_v2.jsonl \
-  --output results/evals/expanded_30_prompt/qlora_100_predictions.jsonl
+  --prompts data/alpaca_reference_eval_100.jsonl \
+  --output results/evals/v2_alpaca_reference_100/qlora_100_predictions.jsonl
 ```
 
 Validate matching prediction IDs:
 
 ```bash
 uv run python src/validate_results.py \
-  results/evals/expanded_30_prompt/base_predictions.jsonl \
-  results/evals/expanded_30_prompt/lora_100_predictions.jsonl \
-  results/evals/expanded_30_prompt/qlora_100_predictions.jsonl
+  results/evals/v2_alpaca_reference_100/base_predictions.jsonl \
+  results/evals/v2_alpaca_reference_100/lora_100_predictions.jsonl \
+  results/evals/v2_alpaca_reference_100/qlora_100_predictions.jsonl
 ```
 
-Judge LoRA vs. base:
+Judge against held-out references:
 
 ```bash
-uv run python src/judge_predictions.py \
-  --base results/evals/expanded_30_prompt/base_predictions.jsonl \
-  --candidate results/evals/expanded_30_prompt/lora_100_predictions.jsonl \
-  --candidate-label lora_100 \
-  --output-jsonl results/evals/expanded_30_prompt/judge_lora_100.jsonl \
-  --output-csv results/evals/expanded_30_prompt/judge_lora_100.csv \
-  --output-md results/evals/expanded_30_prompt/judge_lora_100.md
+uv run python src/judge_against_reference.py \
+  --references data/alpaca_reference_eval_100.jsonl \
+  --predictions results/evals/v2_alpaca_reference_100/base_predictions.jsonl \
+  --model-label base \
+  --output results/evals/v2_alpaca_reference_100/base_judge.jsonl
+
+uv run python src/judge_against_reference.py \
+  --references data/alpaca_reference_eval_100.jsonl \
+  --predictions results/evals/v2_alpaca_reference_100/lora_100_predictions.jsonl \
+  --model-label lora_100 \
+  --output results/evals/v2_alpaca_reference_100/lora_100_judge.jsonl
+
+uv run python src/judge_against_reference.py \
+  --references data/alpaca_reference_eval_100.jsonl \
+  --predictions results/evals/v2_alpaca_reference_100/qlora_100_predictions.jsonl \
+  --model-label qlora_100 \
+  --output results/evals/v2_alpaca_reference_100/qlora_100_judge.jsonl
 ```
 
-Judge QLoRA vs. base:
+Summarize V2:
 
 ```bash
-uv run python src/judge_predictions.py \
-  --base results/evals/expanded_30_prompt/base_predictions.jsonl \
-  --candidate results/evals/expanded_30_prompt/qlora_100_predictions.jsonl \
-  --candidate-label qlora_100 \
-  --output-jsonl results/evals/expanded_30_prompt/judge_qlora_100.jsonl \
-  --output-csv results/evals/expanded_30_prompt/judge_qlora_100.csv \
-  --output-md results/evals/expanded_30_prompt/judge_qlora_100.md
+uv run python src/summarize_reference_eval.py \
+  --base results/evals/v2_alpaca_reference_100/base_judge.jsonl \
+  --lora results/evals/v2_alpaca_reference_100/lora_100_judge.jsonl \
+  --qlora results/evals/v2_alpaca_reference_100/qlora_100_judge.jsonl \
+  --output results/evals/v2_alpaca_reference_100/summary.json
 ```

@@ -120,10 +120,10 @@ SCORERS = {
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--base", default="results/evals/original_5_prompt/base_predictions.jsonl")
-    parser.add_argument("--lora", default="results/evals/original_5_prompt/lora_100_predictions.jsonl")
-    parser.add_argument("--output-csv", default="results/evals/original_5_prompt/heuristic_scores.csv")
-    parser.add_argument("--output-md", default="results/evals/original_5_prompt/heuristic_summary.md")
+    parser.add_argument("--base", default="results/evals/v1_pairwise_30_prompt/base_predictions.jsonl")
+    parser.add_argument("--lora", default="results/evals/v1_pairwise_30_prompt/lora_100_predictions.jsonl")
+    parser.add_argument("--output-csv", default="outputs/heuristic_scores.csv")
+    parser.add_argument("--output-md", default="outputs/heuristic_summary.md")
     args = parser.parse_args()
 
     base_rows = read_jsonl(args.base)

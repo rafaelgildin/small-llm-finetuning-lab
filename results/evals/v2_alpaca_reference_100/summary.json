@@ -1,0 +1,37 @@
+{
+  "models": {
+    "base": {
+      "model_label": "base",
+      "rows": 100,
+      "average_score": 0.58,
+      "correctness_rate": 0.43,
+      "instruction_following_rate": 0.85,
+      "semantic_similarity_rate": 0.4,
+      "format_compliance_rate": 0.77,
+      "conciseness_rate": 0.77,
+      "score_delta_vs_base": 0.0
+    },
+    "lora_100": {
+      "model_label": "lora_100",
+      "rows": 100,
+      "average_score": 0.618,
+      "correctness_rate": 0.47,
+      "instruction_following_rate": 0.89,
+      "semantic_similarity_rate": 0.45,
+      "format_compliance_rate": 0.77,
+      "conciseness_rate": 0.81,
+      "score_delta_vs_base": 0.038000000000000034
+    },
+    "qlora_100": {
+      "model_label": "qlora_100",
+      "rows": 100,
+      "average_score": 0.5710000000000001,
+      "correctness_rate": 0.43,
+      "instruction_following_rate": 0.81,
+      "semantic_similarity_rate": 0.43,
+      "format_compliance_rate": 0.71,
+      "conciseness_rate": 0.79,
+      "score_delta_vs_base": -0.008999999999999897
+    }
+  }
+}
