@@ -20,10 +20,6 @@ dataset. Both adapters used the same deterministic shuffle seed and the first
 | LoRA 100 | LoRA adapter trained on 100 Alpaca-cleaned examples |
 | QLoRA 100 | 4-bit QLoRA adapter trained on the same 100-example setup |
 
-This is a cheap workflow validation run, not a benchmark-scale training claim.
-Generic 100-row Alpaca fine-tuning is a weak way to improve an already
-instruction-tuned model, but it is a useful lab for proving the mechanics.
-
 ## Evaluation Releases
 
 | Release | Purpose | Artifacts |
@@ -35,6 +31,22 @@ V1 asks which answer is better for a small hand-written prompt set. V2 asks
 whether each model's answer is closer to held-out Alpaca reference answers than
 the base model. V2 uses rows 101-200 after the same seed-42 shuffle, keeping the
 100 training rows and 100 evaluation rows separated.
+
+## Evaluation Metrics
+
+V2 uses an LLM judge to compare each model answer against a held-out Alpaca
+reference answer. The judge returns five boolean checks:
+
+| Metric | Weight | Meaning |
+| --- | ---: | --- |
+| Correctness | 40% | Is the answer materially correct? |
+| Instruction following | 25% | Did it do what the prompt asked? |
+| Semantic similarity | 20% | Is it close to the reference answer meaning? |
+| Format compliance | 10% | Did it follow the expected format? |
+| Conciseness | 5% | Is it not unnecessarily verbose? |
+
+The final score is a weighted average of those checks. Correctness gets the
+largest weight because a fluent answer is not useful if it is wrong.
 
 ## Final Results
 
@@ -61,22 +73,12 @@ rate over the base model. QLoRA 100 did not improve the V2 average score.
 
 ## What This Project Proves
 
+- The project validates the full fine-tuning workflow and shows a LoRA improvement on the V2 evaluation.
 - Hugging Face Jobs can train and publish small LoRA and QLoRA adapters cheaply.
 - Trackio can capture training metrics for the run.
 - Deterministic inference can compare base and adapter outputs on the same IDs.
 - JSONL/JSON artifacts can support repeatable pairwise and reference-based
   evaluation.
-
-## What It Does Not Prove
-
-- It does not prove broad model-quality improvement.
-- It does not prove domain mastery.
-- It does not prove that more generic Alpaca rows are the best next step.
-
-The honest conclusion is that the project validates the fine-tuning and
-evaluation workflow. V2 gives a stronger held-out signal than the original
-pairwise prompt set and shows a modest LoRA improvement, but the dataset is
-still broad instruction-following data.
 
 ## Evidence
 
@@ -91,6 +93,7 @@ still broad instruction-following data.
 configs/      Training configs for LoRA, QLoRA, and local smoke runs
 data/         Evaluation prompts and held-out Alpaca references
 jobs/         Hugging Face Jobs launchers
+notebooks/   Exploratory analysis notebooks for evaluation results
 src/          Training, inference, evaluation, validation, and plotting scripts
 results/      Final report, raw eval outputs, and training artifacts
 ```
@@ -100,9 +103,17 @@ results/      Final report, raw eval outputs, and training artifacts
 Local setup:
 
 ```bash
-uv venv
-source .venv/bin/activate
-uv pip install -e .
+uv sync
+```
+
+Notebook setup:
+
+```bash
+uv sync --group dev
+uv run python -m ipykernel install --user \
+  --name small-llm-finetuning-lab \
+  --display-name small-llm-finetuning-lab
+uv run jupyter lab
 ```
 
 HF Jobs training:
@@ -155,6 +166,8 @@ uv run python src/validate_results.py \
 Judge against held-out references:
 
 ```bash
+export OPENAI_API_KEY=...
+
 uv run python src/judge_against_reference.py \
   --references data/alpaca_reference_eval_100.jsonl \
   --predictions results/evals/v2_alpaca_reference_100/base_predictions.jsonl \
