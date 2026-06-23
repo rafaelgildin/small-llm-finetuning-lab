@@ -1,5 +1,7 @@
 # small-llm-finetuning-lab
 
+![Small LLM fine-tuning lab overview](artifacts/small-llm-finetuning-lab-overview.png)
+
 A portfolio experiment about one practical question:
 
 > Can a cheap LoRA or QLoRA fine-tune make a small instruction-tuned model better
@@ -7,6 +9,13 @@ A portfolio experiment about one practical question:
 
 The project uses `Qwen/Qwen2.5-0.5B-Instruct`, Hugging Face Jobs, Trackio,
 LoRA/QLoRA adapters, deterministic inference, and LLM-as-judge evaluation.
+
+## Prerequisites
+
+- Python 3.10+
+- `uv`: https://docs.astral.sh/uv/getting-started/installation/
+- Hugging Face account and token for HF Jobs
+- OpenAI API key for the optional LLM judge
 
 ## What Was Trained
 
@@ -103,96 +112,51 @@ results/      Final report, raw eval outputs, and training artifacts
 Local setup:
 
 ```bash
-uv sync
-```
-
-Notebook setup:
-
-```bash
-uv sync --group dev
-uv run python -m ipykernel install --user \
-  --name small-llm-finetuning-lab \
-  --display-name small-llm-finetuning-lab
-uv run jupyter lab
+make setup
+cp .env.example .env
+uv run hf auth login
 ```
 
 HF Jobs training:
 
 ```bash
-export HF_TOKEN=...
-bash jobs/run_lora_hf_job.sh
-bash jobs/run_qlora_hf_job.sh
+make train-lora-1
+make train-lora
+make train-qlora
 ```
 
 Generate the held-out V2 eval set:
 
 ```bash
-uv run python src/create_alpaca_eval_set.py \
-  --output data/alpaca_reference_eval_100.jsonl \
-  --skip 100 \
-  --limit 100
+make create-v2-eval
 ```
 
 Run V2 inference:
 
 ```bash
-uv run python src/inference.py \
-  --model Qwen/Qwen2.5-0.5B-Instruct \
-  --prompts data/alpaca_reference_eval_100.jsonl \
-  --output results/evals/v2_alpaca_reference_100/base_predictions.jsonl
-
-uv run python src/inference.py \
-  --model Qwen/Qwen2.5-0.5B-Instruct \
-  --adapter rafagildin/small-llm-finetuning-lab-lora-100 \
-  --prompts data/alpaca_reference_eval_100.jsonl \
-  --output results/evals/v2_alpaca_reference_100/lora_100_predictions.jsonl
-
-uv run python src/inference.py \
-  --model Qwen/Qwen2.5-0.5B-Instruct \
-  --adapter rafagildin/small-llm-finetuning-lab-qlora-100 \
-  --prompts data/alpaca_reference_eval_100.jsonl \
-  --output results/evals/v2_alpaca_reference_100/qlora_100_predictions.jsonl
+make infer-v2
 ```
 
 Validate matching prediction IDs:
 
 ```bash
-uv run python src/validate_results.py \
-  results/evals/v2_alpaca_reference_100/base_predictions.jsonl \
-  results/evals/v2_alpaca_reference_100/lora_100_predictions.jsonl \
-  results/evals/v2_alpaca_reference_100/qlora_100_predictions.jsonl
+make validate-v2
 ```
 
 Judge against held-out references:
 
 ```bash
-export OPENAI_API_KEY=...
-
-uv run python src/judge_against_reference.py \
-  --references data/alpaca_reference_eval_100.jsonl \
-  --predictions results/evals/v2_alpaca_reference_100/base_predictions.jsonl \
-  --model-label base \
-  --output results/evals/v2_alpaca_reference_100/base_judge.jsonl
-
-uv run python src/judge_against_reference.py \
-  --references data/alpaca_reference_eval_100.jsonl \
-  --predictions results/evals/v2_alpaca_reference_100/lora_100_predictions.jsonl \
-  --model-label lora_100 \
-  --output results/evals/v2_alpaca_reference_100/lora_100_judge.jsonl
-
-uv run python src/judge_against_reference.py \
-  --references data/alpaca_reference_eval_100.jsonl \
-  --predictions results/evals/v2_alpaca_reference_100/qlora_100_predictions.jsonl \
-  --model-label qlora_100 \
-  --output results/evals/v2_alpaca_reference_100/qlora_100_judge.jsonl
+make judge-v2
 ```
 
 Summarize V2:
 
 ```bash
-uv run python src/summarize_reference_eval.py \
-  --base results/evals/v2_alpaca_reference_100/base_judge.jsonl \
-  --lora results/evals/v2_alpaca_reference_100/lora_100_judge.jsonl \
-  --qlora results/evals/v2_alpaca_reference_100/qlora_100_judge.jsonl \
-  --output results/evals/v2_alpaca_reference_100/summary.json
+make summarize-v2
+```
+
+Run cheap local checks:
+
+```bash
+make check
 ```
