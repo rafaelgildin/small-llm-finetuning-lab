@@ -10,6 +10,14 @@ A portfolio experiment about one practical question:
 The project uses `Qwen/Qwen2.5-0.5B-Instruct`, Hugging Face Jobs, Trackio,
 LoRA/QLoRA adapters, deterministic inference, and LLM-as-judge evaluation.
 
+## Video Walkthrough
+
+A full walkthrough of the project, including the goal, repository structure, training workflow, notebook analysis, and final evaluation results.
+
+| # | Thumbnail | Video | Duration |
+|---|-----------|-------|----------|
+| 1 | <a href="https://youtu.be/5eZPYaE8t8g"><img src="artifacts/small-llm-finetuning-lab-overview.png" alt="Small LLM Fine-Tuning Lab" width="250"></a> | [Small LLM Fine-Tuning Lab: Base vs LoRA vs QLoRA on Qwen2.5-0.5B](https://youtu.be/5eZPYaE8t8g) | Full walkthrough |
+
 ## Prerequisites
 
 - Python 3.10+
