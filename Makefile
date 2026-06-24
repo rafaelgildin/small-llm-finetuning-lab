@@ -1,4 +1,4 @@
-.PHONY: help setup setup-dev notebook-kernel notebook train-lora-1 train-lora train-qlora create-v2-eval infer-base infer-lora infer-qlora infer-v2 validate-v2 judge-base judge-lora judge-qlora judge-v2 summarize-v2 compile check
+.PHONY: help setup setup-dev train-lora-1 train-lora train-qlora create-v2-eval infer-base infer-lora infer-qlora infer-lora-one infer-v2 validate-v2 judge-base judge-lora judge-qlora judge-v2 summarize-v2 compile check
 
 ifneq (,$(wildcard .env))
 include .env
@@ -10,18 +10,19 @@ LORA_ADAPTER := rafagildin/small-llm-finetuning-lab-lora-100
 QLORA_ADAPTER := rafagildin/small-llm-finetuning-lab-qlora-100
 V2_REFS := data/alpaca_reference_eval_100.jsonl
 V2_DIR := results/evals/v2_alpaca_reference_100
+SINGLE_PROMPTS := data/single_inference_prompt.jsonl
+SINGLE_DIR := results/evals/single
 
 help:
 	@echo "Targets:"
 	@echo "  setup            Install project dependencies"
 	@echo "  setup-dev        Install project and notebook dependencies"
-	@echo "  notebook-kernel  Register the Jupyter kernel"
-	@echo "  notebook         Start Jupyter Lab"
 	@echo "  train-lora-1     Launch one-row LoRA Hugging Face smoke job"
 	@echo "  train-lora       Launch LoRA Hugging Face Job"
 	@echo "  train-qlora      Launch QLoRA Hugging Face Job"
 	@echo "  create-v2-eval   Generate held-out Alpaca V2 eval set"
 	@echo "  infer-v2         Run base, LoRA, and QLoRA V2 inference"
+	@echo "  infer-lora-one   Run LoRA inference for one JSONL prompt"
 	@echo "  validate-v2      Validate V2 prediction IDs"
 	@echo "  judge-v2         Run all V2 OpenAI judge calls"
 	@echo "  summarize-v2     Generate V2 summary.json"
@@ -32,14 +33,6 @@ setup:
 
 setup-dev:
 	uv sync --group dev
-
-notebook-kernel:
-	uv run python -m ipykernel install --user \
-		--name small-llm-finetuning-lab \
-		--display-name small-llm-finetuning-lab
-
-notebook:
-	uv run jupyter lab
 
 train-lora-1:
 	bash jobs/run_lora_1_hf_job.sh
@@ -68,6 +61,13 @@ infer-lora:
 		--adapter $(LORA_ADAPTER) \
 		--prompts $(V2_REFS) \
 		--output $(V2_DIR)/lora_100_predictions.jsonl
+
+infer-lora-one:
+	uv run python src/inference.py \
+		--model $(MODEL) \
+		--adapter $(LORA_ADAPTER) \
+		--prompts $(SINGLE_PROMPTS) \
+		--output $(SINGLE_DIR)/lora_example_prediction.jsonl
 
 infer-qlora:
 	uv run python src/inference.py \
